@@ -1,0 +1,26 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    container_name: go-ocr-app
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      # 可选：控制 worker 数量（如果你在代码中读取，例如 WORKERS）
+      # - WORKERS=4
+    restart: unless-stopped
+
+  swagger-ui:
+    image: swaggerapi/swagger-ui:latest
+    container_name: go-ocr-swagger
+    ports:
+      - "8081:8080"   # Swagger UI will be on localhost:8081
+    environment:
+      # 指向 app 容器内可访问地址（Compose 内部 DNS）
+      - SWAGGER_JSON_URL=http://app:8080/swagger.yaml
+      # 可选：改变 Swagger UI 的 base path
+      # - BASE_URL=/
+    depends_on:
+      - app
+    restart: unless-stopped

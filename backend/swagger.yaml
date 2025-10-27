@@ -1,0 +1,70 @@
+openapi: 3.0.3
+info:
+  title: Go OCR Service
+  description: OCR service using Tesseract (POST /ocr accepts multipart/form-data image upload)
+  version: "1.0.0"
+servers:
+  - url: http://localhost:8080
+paths:
+  /:
+    get:
+      summary: Health / info
+      description: Simple welcome message
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Go OCR server is running. Use POST /ocr"
+  /ocr:
+    post:
+      summary: Upload image and return OCR text
+      description: Accepts multipart/form-data with form field `image`. Returns recognized text as JSON.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Image file to be recognized (jpg/png/...).
+            encoding:
+              image:
+                contentType: ["image/png", "image/jpeg", "image/jpg", "image/bmp", "image/tiff"]
+      responses:
+        "200":
+          description: OCR successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                    description: Recognized text (raw)
+                    example: "这里是识别结果\nLine2"
+        "400":
+          description: Bad request (e.g. missing file)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResp"
+        "500":
+          description: Internal error (OCR failed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResp"
+components:
+  schemas:
+    ErrorResp:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "failed to read image"
