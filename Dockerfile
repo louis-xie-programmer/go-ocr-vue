@@ -14,15 +14,14 @@ FROM golang:1.22-bullseye AS backend-builder
 # Use Aliyun mirrors for faster package downloads
 RUN sed -i 's|http://deb.debian.org/debian|https://mirrors.aliyun.com/debian|g' /etc/apt/sources.list
 
-RUN export http_proxy=http://172.29.16.1:10081 && \
-    export https_proxy=http://172.29.16.1:10081 && \
-    apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y \
     build-essential cmake pkg-config \
     libjpeg-dev libpng-dev libtiff-dev \
     libavcodec-dev libavformat-dev libswscale-dev \
     libxvidcore-dev libx264-dev libgtk-3-dev \
     libtesseract-dev libleptonica-dev tesseract-ocr \
     tesseract-ocr-chi-sim tesseract-ocr-eng \
+    libopencv-dev python3-opencv \
     git && \
     rm -rf /var/lib/apt/lists/*
 
